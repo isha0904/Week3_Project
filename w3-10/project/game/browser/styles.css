@@ -1,7 +1,15 @@
 body { font-family: Arial, sans-serif; margin: 0; background: #fafafa; color: #1f1f1f; }
 main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
 table { border-collapse: collapse; margin: 0.5rem 0; }
-td { width: 2.5rem; height: 2.5rem; text-align: center; border: 1px solid #666; font-family: Consolas, monospace; font-size: 1.2rem; }
+/* Board picture migrated from Week 2 (P2) */
+table { border-collapse: separate; border-spacing: 0.25rem; }
+td { width: 3.5rem; height: 3.5rem; text-align: center; white-space: nowrap; font-size: 1.4rem;
+     border: 0.12rem solid #c9d2db; border-radius: 0.3rem; background: #fff; }
+td.cell-wall { background: #4f5d6b; color: #fff; border-color: #4f5d6b; }
+td.cell-player { border: 0.2rem solid #204e79; font-weight: 700; }
+td.reachable { border: 0.15rem dashed #204e79; color: #204e79; font-weight: 700; }
+.legend { color: #4f5d6b; font-size: 0.9rem; margin: 0 0 0.4rem; }
 button { margin: 0.2rem; padding: 0.4rem 0.8rem; }
 #advice { min-height: 1.5rem; font-weight: bold; color: #007f00; }
+#allowed, #why { min-height: 1.2rem; color: #333; }
 pre { white-space: pre-wrap; word-break: break-all; }
