@@ -3,7 +3,7 @@
 // worked out by hand — not from running describeMoves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeMoves } from '../dist/presentation.js';
+import { boardCells, describeMoves } from '../dist/presentation.js';
 import { allowedActions, initialState, REFERENCE_BOARD } from '../dist/rules.js';
 
 const moves = (...directions) => directions.map((direction) => ({ type: 'move', direction }));
@@ -85,4 +85,64 @@ test('P08 completed game: real permitted list is empty', () => {
 test('P09 start state: real permitted list matches the board facts', () => {
   const view = describeMoves(allowedActions(REFERENCE_BOARD, initialState()), null);
   assert.deepEqual(view.allowed, ['east', 'south']);
+});
+
+// --- boardCells: board picture migrated from Week 2 -------------------------------------------------
+// Expected cells are written out by hand from the reference board (row-major: y then x).
+
+const cell = (x, y, kind, symbol, label, reachable = false) => ({ x, y, kind, symbol, label, reachable });
+
+// Normal: start (0,0), permitted east and south.
+test('P10 normal: start board shows player, treasure, wall, exit and two reachable squares', () => {
+  assert.deepEqual(boardCells(REFERENCE_BOARD, initialState(), ['east', 'south']), [
+    cell(0, 0, 'player', '🙂', 'you'),
+    cell(1, 0, 'empty', '→', 'empty, reachable with East', true),
+    cell(2, 0, 'treasure', '💰', 'treasure t1 (+10)'),
+    cell(0, 1, 'empty', '↓', 'empty, reachable with South', true),
+    cell(1, 1, 'wall', '▓', 'wall'),
+    cell(2, 1, 'empty', '', 'empty'),
+    cell(0, 2, 'empty', '', 'empty'),
+    cell(1, 2, 'empty', '', 'empty'),
+    cell(2, 2, 'exit', '🚪', 'exit'),
+  ]);
+});
+
+// Beside the wall at (1,0): the wall below is NOT marked reachable, the treasure to the east is.
+test('P11 beside a wall: only permitted squares get arrows', () => {
+  const cells = boardCells(REFERENCE_BOARD, at(1, 0, 5), ['east', 'west']);
+  const byPos = (x, y) => cells.find((c) => c.x === x && c.y === y);
+  assert.deepEqual(byPos(2, 0), cell(2, 0, 'treasure', '💰→', 'treasure t1 (+10), reachable with East', true));
+  assert.deepEqual(byPos(0, 0), cell(0, 0, 'empty', '←', 'empty, reachable with West', true));
+  assert.deepEqual(byPos(1, 1), cell(1, 1, 'wall', '▓', 'wall'));
+  assert.equal(cells.filter((c) => c.reachable).length, 2);
+});
+
+// Arrows come only from the permitted list it is given, not from the board geometry.
+test('P12 an empty permitted list marks nothing reachable', () => {
+  const cells = boardCells(REFERENCE_BOARD, initialState(), []);
+  assert.equal(cells.filter((c) => c.reachable).length, 0);
+});
+
+// Boundary: won on the exit with t1 collected — trophy, treasure gone, no arrows.
+test('P13 boundary: won game shows the trophy on the exit and no treasure', () => {
+  const won = at(2, 2, 2, { score: 10, collected: ['t1'], status: 'won' });
+  const cells = boardCells(REFERENCE_BOARD, won, []);
+  assert.deepEqual(cells[8], cell(2, 2, 'player', '🏆', 'you, on the exit'));
+  assert.deepEqual(cells[2], cell(2, 0, 'empty', '', 'empty'));
+  assert.equal(cells.length, 9);
+});
+
+// Lost game shows the sad face.
+test('P14 lost game shows the sad face', () => {
+  const lost = at(0, 2, 0, { status: 'lost' });
+  assert.equal(boardCells(REFERENCE_BOARD, lost, [])[6].symbol, '😞');
+});
+
+// Inputs are not mutated.
+test('P15 boardCells leaves board, state and permitted list unchanged', () => {
+  const state = initialState();
+  const allowed = ['east', 'south'];
+  const before = structuredClone({ board: REFERENCE_BOARD, state, allowed });
+  boardCells(REFERENCE_BOARD, state, allowed);
+  assert.deepEqual({ board: REFERENCE_BOARD, state, allowed }, before);
 });

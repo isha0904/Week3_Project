@@ -1,6 +1,7 @@
 // Supplied browser hint flow. Moves are applied locally by the rule evaluator; advice is display data.
 import { allowedActions, evaluate, initialState, REFERENCE_BOARD } from '/dist/rules.js';
-import { describeMoves } from '/dist/presentation.js'; // P3 owned presentation component
+import { boardCells, describeMoves } from '/dist/presentation.js'; // P3 owned presentation component
+import { paintBoard } from './board-view.mjs'; // P3: board picture migrated from my Week 2 game
 import { askForHint } from './client.mjs';
 
 const board = REFERENCE_BOARD;
@@ -10,26 +11,12 @@ let stateVersion = 0; // changes whenever the player's state changes (accepted m
 const $ = (selector) => document.querySelector(selector);
 const hintButton = $('#hint');
 
-function cellLabel(x, y) {
-  if (state.position.x === x && state.position.y === y) return 'P';
-  if (board.walls.some((w) => w.x === x && w.y === y)) return '#';
-  const treasure = board.treasures.find((t) => t.x === x && t.y === y);
-  if (treasure && !state.collected.includes(treasure.id)) return 'T';
-  if (board.exit.x === x && board.exit.y === y) return 'E';
-  return '.';
-}
-
 function render(message) {
-  const rows = [];
-  for (let y = 0; y < board.height; y += 1) {
-    const cells = [];
-    for (let x = 0; x < board.width; x += 1) cells.push(`<td>${cellLabel(x, y)}</td>`);
-    rows.push(`<tr>${cells.join('')}</tr>`);
-  }
-  $('#board').innerHTML = rows.join('');
+  const view = describeMoves(allowedActions(board, state), null); // display only; never applies a move
+  paintBoard($('#board'), boardCells(board, state, view.allowed), board.width,
+    `Board ${board.width} by ${board.height}; you are at (${state.position.x},${state.position.y})`);
   $('#state').textContent = JSON.stringify(state);
   $('#status').textContent = `Status: ${state.status} | moves remaining: ${state.movesRemaining} | score: ${state.score}`;
-  const view = describeMoves(allowedActions(board, state), null); // display only; never applies a move
   $('#allowed').textContent = view.allowed.length === 0
     ? 'Allowed moves: none.'
     : `Allowed moves: ${view.allowed.join(', ')} (blocked: ${view.blocked.join(', ') || 'none'})`;
