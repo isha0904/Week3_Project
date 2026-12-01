@@ -13,7 +13,14 @@ Pair / personal branch: p3-isha  (synthetic identifiers only, e.g. p3-team-a) ·
 | Own unit/integration checks (`node --test tests/*.test.mjs`) | 1478e9c | in `project/game`: `npx tsc -p tsconfig.json` and `node --test tests/*.test.mjs`; `python lab.py test --candidate project/game` | 53/53 pass = 29 supplied + 15 presentation (P01–P15) + 9 integration (I01–I09) via the real host. Mutation check: fallback forced to last permitted move → I02–I05 fail (restored after) | Observed 2026-12-01 |
 | Seeded failure diagnosed (request ID → event) | 1478e9c | Headless Chromium against `--mode validation` and `--mode timeout`; matched the displayed ID to the terminal line | See "Failure linked to its event" below | Observed 2026-12-01 (automated) |
 | PR / local review decision | | | | |
-| Release candidate in local host (URL, restart command) | | | | |
+| Release candidate in local host (URL, restart command) | c996ea1 | From `w3-10/`: `python lab.py serve --candidate project/game --mode <mode>` for all 6 modes (port 4370 for the run; default 4310); then `python lab.py test --candidate project/game`, `node --test tests/*.test.mjs`, `node scripts/verify-fixtures.mjs` | Every mode: page 200, `/healthz` "Healthy", one hint + one event — success east/model (model-success); validation east/fallback (validation-failure); timeout east/fallback after 2003.6 ms (timeout); malformed east/fallback (validation-failure); provider-failure east/fallback (provider-failure); irrelevant east "Bananas are yellow."/model (model-success). Tests 29/29 supplied, 53/53 all, fixtures F01–F11 pass | Observed 2026-12-01 — local deployment only; BP/external hosting not performed |
+
+## Release candidate
+
+- **URL:** http://127.0.0.1:4310 (default port)
+- **Start / restart:** `cd Week3_Project/w3-10` then `python lab.py serve --candidate project/game --mode success` (any of the 6 modes). Ctrl+C stops it; run the same command again to restart. `lab.py` recompiles TypeScript on each start.
+- **Port 4310 busy:** stop the earlier server, or add `--port 4311` and open that port.
+- **Failure observations:** with the server stopped, the page shows "Advice unavailable; keep playing." and moves still work (see `browser-checks.md`).
 
 ## Bounded refactor
 

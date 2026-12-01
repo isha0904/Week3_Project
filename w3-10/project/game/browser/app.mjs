@@ -38,7 +38,8 @@ function move(direction) {
   if (result.accepted) {
     state = result.state;
     stateVersion += 1;
-    showWhy(''); // the explanation belonged to the previous state
+    showAdvice(''); // advice and its explanation belonged to the previous state (as on reset)
+    showWhy('');
   }
   render(result.accepted ? `Moved ${direction}.` : `Rejected (${result.reason}); state unchanged.`);
 }
