@@ -1,6 +1,6 @@
 # P3 request trace: browser → adapter → validator → display
 
-**Prepared for the peer trace** (partner: ______ — to walk through and confirm). One hint request followed through the code, with the real data at each step.
+**Peer trace** (prepared by me, walked through by partner Subrat). One hint request followed through the code, with the real data at each step.
 Case: `MODE=validation` at the start state — the most informative path (the model answer is rejected and replaced).
 Data captured 2026-12-01 by running the compiled candidate modules (commit 1478e9c) on that request; the
 same flow was seen live in my browser as request `hint-45e1aded` (see `browser-checks.md`).
@@ -28,6 +28,6 @@ same flow was seen live in my browser as request `hint-45e1aded` (see `browser-c
 `allowedActions` (read-only). The server never returns a state: the envelope has only `hint`, `source`, `requestId`
 (test I07).
 
-**Partner confirmation:** ______ (name, date, anything unclear or disagreed with)
+**Partner confirmation:** Subrat (GitHub `samalsubrat`), 2026-12-01, on PR #3: "Traced one validation request through request-trace.md and it matches the code. Hint never changes game state; tests 53/53. Approved." Nothing disagreed with.
 
 **Limitations:** the trace uses the local stub, not a live model.
