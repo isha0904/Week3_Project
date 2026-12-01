@@ -12,6 +12,17 @@ commit 1478e9c. Script kept outside the repo.
 | Advice does not move | Note moves remaining; click Hint | Same moves remaining, position, score, collected | 2026-12-01, headless Chromium, `MODE=success`: complete state text identical before and after Hint; "moves remaining: 6 \| score: 0"; advice "Suggested: east - Explore the open eastern square. (source: model, request ID: hint-64384850)" |
 | Your visible change | Allowed moves + why the hint is permitted; Week 2 board picture | Allowed/blocked line for the current state; why line for the shown hint; P2 emoji board with arrows only on permitted squares | 2026-12-01, headless Chromium: start "Allowed moves: east, south (blocked: north, west)", board arrows → and ↓; after Hint "east is permitted: the rules allow east, south from this position."; `MODE=validation` fallback east also explained (hint-45afe7af); after East arrows ← and 💰→; won → 🏆 on exit, "Allowed moves: none." |
 
-Manual check by learner (own browser, date, what I saw): ______
+## Manual check by learner (own browser, 2026-12-01)
+
+Run from `w3-10/` with `python lab.py serve --candidate project/game --mode <mode>`, page http://127.0.0.1:4310.
+
+| Mode | What I did | What I saw on the page | Terminal event |
+|---|---|---|---|
+| timeout | Clicked Hint, then East before it returned | "Moved east.", allowed moves east, west, then **"State changed while waiting; request fresh advice."** — old advice not shown ([screenshot](manual-timeout-stale.png)) | `{"requestId":"hint-3d615dab","latencyMs":2004.9,"outcome":"timeout","fallback":true}` — the server still finished the discarded request at the 2 s deadline; the page ignored it |
+| validation | Clicked Hint at the start | "Suggested: east - A permitted next move. (source: fallback, request ID: **hint-45e1aded**)" ([screenshot](manual-validation-request-id.png)) | `{"requestId":"hint-45e1aded","latencyMs":0.52,"outcome":"validation-failure","fallback":true}` — same ID as the page |
+
+![Stale response discarded after moving east (timeout mode)](manual-timeout-stale.png)
+
+![Validation fallback with request ID hint-45e1aded](manual-validation-request-id.png)
 
 Optional automation: an example Playwright 1.61.0 spec is provided to facilitators; it is not required.

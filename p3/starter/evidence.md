@@ -1,6 +1,6 @@
 # P3 evidence record (keep it short)
 
-Pair / personal branch: p3-isha  (synthetic identifiers only, e.g. p3-team-a)
+Pair / personal branch: p3-isha  (synthetic identifiers only, e.g. p3-team-a) · Partner: ______
 
 | Milestone | Commit | Command(s) run | Actual result | Observed / unverified |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@ Pair / personal branch: p3-isha  (synthetic identifiers only, e.g. p3-team-a)
 | Refactor: interface + normal/boundary tests | 9a32c6d | `python lab.py test --candidate project/game`; in `project/game`: `npx tsc -p tsconfig.json` and `node --test tests/*.test.mjs` | Supplied 29/29 pass; all 38/38 pass (29 supplied + 9 new P01–P09). Headless Chromium (Playwright): start shows "Allowed moves: east, south (blocked: north, west)"; after Hint "east is permitted: the rules allow east, south from this position.", moves remaining still 6 | Observed 2026-11-27 (automated browser run; manual browser check still to do) |
 | Week 2 board migrated into P3 host (one browser component) | 3e6de15 | same as above | Supplied 29/29; all 44/44 (+6 new P10–P15). Headless Chromium: start board "🙂 → 💰 / ↓ ▓ · / · · 🚪"; after East "← 🙂 💰→"; after E, E, S, S "🏆" on the exit, treasure gone; no page errors | Observed 2026-11-30 (automated browser run) |
 | Hint integrated (state unchanged after advice) | 9a32c6d (hint flow supplied; display added) | Headless Chromium, `MODE=success`; test I07 | Advice "Suggested: east - Explore the open eastern square." shown; complete state identical before/after Hint, moves remaining 6. I07: deep-frozen posted state unchanged in all 6 modes; envelope has only hint/source/requestId | Observed 2026-12-01 (automated) |
-| Peer trace browser → adapter → validator → display | | | | |
+| Peer trace browser → adapter → validator → display | | Partner walks through `request-trace.md` (prepared) | | Pending — partner |
 | Rejection, fallback, UI failure states, stale discard | 1478e9c (behaviour supplied; verified) | Headless Chromium, `MODE=timeout` / `validation` / server stopped; see `browser-checks.md` | Loading (Hint disabled, moves enabled); timeout → fallback east; validation → fallback east; server down → "Advice unavailable; keep playing." and East still moves; stale after move and after Reset discarded | Observed 2026-12-01 (automated; manual check pending) |
 | Own unit/integration checks (`node --test tests/*.test.mjs`) | 1478e9c | in `project/game`: `npx tsc -p tsconfig.json` and `node --test tests/*.test.mjs`; `python lab.py test --candidate project/game` | 53/53 pass = 29 supplied + 15 presentation (P01–P15) + 9 integration (I01–I09) via the real host. Mutation check: fallback forced to last permitted move → I02–I05 fail (restored after) | Observed 2026-12-01 |
 | Seeded failure diagnosed (request ID → event) | 1478e9c | Headless Chromium against `--mode validation` and `--mode timeout`; matched the displayed ID to the terminal line | See "Failure linked to its event" below | Observed 2026-12-01 (automated) |
@@ -30,3 +30,5 @@ Pair / personal branch: p3-isha  (synthetic identifiers only, e.g. p3-team-a)
 | timeout | hint-72ac69d7 | "Loading advice..." for ≈2 s, then "Suggested: east - A permitted next move. (source: fallback, request ID: hint-72ac69d7)" | `{"requestId":"hint-72ac69d7","latencyMs":2016.0,"outcome":"timeout","fallback":true}` | Stub never answered; the 2000 ms deadline aborted it → same fallback east. Distinguished from validation by `outcome: timeout` and latency ≈ deadline |
 
 Unfinished criteria (honest list):
+
+- Peer trace and PR review by partner: pending.
