@@ -1,16 +1,17 @@
 # P3 local review record (use when no hosted PR is available)
 
-This is a local review record, not a hosted pull request or merge approval.
+This is a local review record, not a hosted pull request or merge approval. A GitHub PR
+(`p3-isha` → `main`, https://github.com/isha0904/Week3_Project) is also opened; this record holds the same evidence.
 
 | Field | Record |
 |---|---|
-| Base revision / proposal revision | |
-| Complete changed file list (`git diff --name-only BASE PROPOSAL`) | |
-| Design decision (feature, boundary, fallback choice) | |
-| Authored changes | |
-| Assisted changes (and how each was inspected) | |
-| Checks run (command, location, revision, result) | |
-| Reviewer findings and resolution (location, concern, consequence, verification) | |
-| Reviewer decision (approve / request changes / pending named evidence) | |
-| Remaining limitations | |
-| Remaining step (e.g. hosted PR in an authorised environment) | |
+| Base revision / proposal revision | Base `main` @ 1468c10 (baseline: P3 brief, W3.10 lab, unchanged starter) / proposal `p3-isha` @ 05e6165 (code); later commits on the branch are evidence-only |
+| Complete changed file list (`git diff --name-only BASE PROPOSAL`) | **Game code:** `w3-10/project/game/src/presentation.ts` (new), `browser/board-view.mjs` (new), `browser/app.mjs`, `browser/index.html`, `browser/styles.css`. **Tests:** `tests/presentation.test.mjs` (new), `tests/p3-integration.test.mjs` (new). **Records:** `w3-10/evidence.md`, `p3/starter/assistance-record.md`, `browser-checks.md`, `evaluation-record.md`, `evidence.md`, `request-trace.md` (new), `review-record.md`, `manual-timeout-stale.png`, `manual-validation-request-id.png` |
+| Design decision (feature, boundary, fallback choice) | **Feature:** "Which permitted move should I make next to get to the treasure?" on the reference treasure hunt, plus a visible change: allowed/blocked moves for the current state, a line explaining why the shown hint is permitted, and my Week 2 board picture migrated into the P3 host. **Boundary:** the server derives permitted actions (`allowedActions`), the adapter sends the model only boardId/position/movesRemaining + the permitted list, `validHint` checks the answer; advice is display data and never calls `move()`/`evaluate()`. My component (`describeMoves`, `boardCells`) only *describes* the permitted list — it decides nothing. **Fallback:** supplied deterministic rule kept — first permitted move in N, E, S, W order, or `null` when none. Server, adapter, validator and rules unchanged |
+| Authored changes | Feature and advice question, objective and useful-advice example (W3.10 section 1); choice to use the reference game plus my Week 2 board (one component) instead of the whole P2 UI; branch/PR workflow; manual browser checks (timeout stale discard, validation request ID matched to the terminal event, with screenshots); assistance record; usefulness judgements in `evaluation-record.md` (to complete) |
+| Assisted changes (and how each was inspected) | Drafted with an AI coding assistant (see `assistance-record.md`): `presentation.ts` (`describeMoves`, `boardCells` ported from my P2 `drawBoard`), `board-view.mjs`, the `app.mjs`/`index.html`/`styles.css` edits, both new test files, W3.10 sections 2–6 and the evidence drafts. Inspected by: reading the diff; the supplied suite, all tests and the fixtures (run during the session, results above); running the game in my own browser in timeout and validation modes and matching the displayed request ID to the terminal line; a mutation check (forcing the wrong fallback makes I02–I05 fail) |
+| Checks run (command, location, revision, result) | From `w3-10/` @ 05e6165: `python lab.py test --candidate project/game` → 29/29 supplied pass. In `w3-10/project/game`: `npx tsc -p tsconfig.json` + `node --test tests/*.test.mjs` → 53/53 (29 supplied + P01–P15 + I01–I09); `node scripts/verify-fixtures.mjs` → F01–F11 pass. `python lab.py serve --candidate project/game --mode <m>` for all 6 modes → page 200, healthz, one hint + one matching event each. Browser checks: `browser-checks.md` (automated headless Chromium + my manual run) |
+| Reviewer findings and resolution (location, concern, consequence, verification) | **Pre-PR self-review (author):** (1) `browser/app.mjs` `move()` — after an accepted move the old "Suggested: …" text stayed visible → the player could read advice meant for the previous position → fixed in 05e6165: an accepted move clears advice and why line (as `reset()` does); a rejected move keeps it (state unchanged). Verified in headless Chromium + 53/53 tests. (2) Text safety — hint/explanation and board cells are written with `textContent`, never `innerHTML` → no injection from model text; no change needed. (3) Model context excludes `collected` → cannot know the treasure is taken; recorded as a limitation (supplied adapter kept). **Partner review:** ______ (name, date, findings) |
+| Reviewer decision (approve / request changes / pending named evidence) | Pending — partner review on the PR (name: ______) |
+| Remaining limitations | Local stub only, not a live model — usefulness of real model advice is unmeasured. Model context has no `collected`/`score`. The success stub picks moves by a fixed preference (east, south, west, north), so good advice is coincidental. Request ID is shown to the player (needed for P3 evidence; would move to a details area in a real game). Browser checks are mostly automated; manual run covered timeout/stale and validation only. Local deployment only |
+| Remaining step (e.g. hosted PR in an authorised environment) | Partner peer trace (`request-trace.md`) and PR review → merge `p3-isha` into `main`. No BP or external hosting performed |
