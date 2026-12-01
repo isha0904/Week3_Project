@@ -3,7 +3,7 @@
 // worked out by hand — not from running describeMoves.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boardCells, describeMoves } from '../dist/presentation.js';
+import { boardCells, describeMoves, directionForKey, hintsUsedText } from '../dist/presentation.js';
 import { allowedActions, initialState, REFERENCE_BOARD } from '../dist/rules.js';
 
 const moves = (...directions) => directions.map((direction) => ({ type: 'move', direction }));
@@ -90,7 +90,7 @@ test('P09 start state: real permitted list matches the board facts', () => {
 // --- boardCells: board picture migrated from Week 2 -------------------------------------------------
 // Expected cells are written out by hand from the reference board (row-major: y then x).
 
-const cell = (x, y, kind, symbol, label, reachable = false) => ({ x, y, kind, symbol, label, reachable });
+const cell = (x, y, kind, symbol, label, reachable = false, hinted = false) => ({ x, y, kind, symbol, label, reachable, hinted });
 
 // Normal: start (0,0), permitted east and south.
 test('P10 normal: start board shows player, treasure, wall, exit and two reachable squares', () => {
@@ -145,4 +145,42 @@ test('P15 boardCells leaves board, state and permitted list unchanged', () => {
   const before = structuredClone({ board: REFERENCE_BOARD, state, allowed });
   boardCells(REFERENCE_BOARD, state, allowed);
   assert.deepEqual({ board: REFERENCE_BOARD, state, allowed }, before);
+});
+
+// --- Extras: hinted-square highlight, arrow keys, hints-used counter ------------------------------
+
+// Normal: hint east at the start highlights (1,0) — the square east of (0,0) — and nothing else.
+test('P16 hint east at the start highlights the square east of the player', () => {
+  const cells = boardCells(REFERENCE_BOARD, initialState(), ['east', 'south'], 'east');
+  assert.deepEqual(cells[1], cell(1, 0, 'empty', '→💡', 'empty, reachable with East, suggested by the hint', true, true));
+  assert.equal(cells.filter((c) => c.hinted).length, 1);
+});
+
+// Boundary: an illegal hint (north is off the board at (0,0)) is never highlighted.
+test('P17 a hint outside the permitted list highlights nothing', () => {
+  const cells = boardCells(REFERENCE_BOARD, initialState(), ['east', 'south'], 'north');
+  assert.equal(cells.filter((c) => c.hinted).length, 0);
+});
+
+// No hint shown: nothing highlighted (default argument).
+test('P18 no hint means no highlight', () => {
+  assert.equal(boardCells(REFERENCE_BOARD, initialState(), ['east', 'south']).filter((c) => c.hinted).length, 0);
+});
+
+// Hint onto the treasure from (1,0): the treasure square shows money, arrow and bulb.
+test('P19 hint east from (1,0) highlights the treasure square', () => {
+  const cells = boardCells(REFERENCE_BOARD, at(1, 0, 5), ['east', 'west'], 'east');
+  assert.deepEqual(cells[2], cell(2, 0, 'treasure', '💰→💡', 'treasure t1 (+10), reachable with East, suggested by the hint', true, true));
+});
+
+// Arrow keys map to the four directions; every other key (including inherited names) is ignored.
+test('P20 arrow keys map to directions, other keys to null', () => {
+  assert.deepEqual(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].map(directionForKey), ['north', 'east', 'south', 'west']);
+  for (const key of ['a', 'Enter', ' ', 'w', 'toString', 'constructor', '']) assert.equal(directionForKey(key), null, key);
+});
+
+// Counter text.
+test('P21 hints-used text', () => {
+  assert.equal(hintsUsedText(0), 'Hints used: 0');
+  assert.equal(hintsUsedText(3), 'Hints used: 3');
 });
