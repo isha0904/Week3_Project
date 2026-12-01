@@ -8,6 +8,8 @@ td { width: 3.5rem; height: 3.5rem; text-align: center; white-space: nowrap; fon
 td.cell-wall { background: #4f5d6b; color: #fff; border-color: #4f5d6b; }
 td.cell-player { border: 0.2rem solid #204e79; font-weight: 700; }
 td.reachable { border: 0.15rem dashed #204e79; color: #204e79; font-weight: 700; }
+td.hinted { background: #fff6cc; border: 0.2rem solid #b58900; }
+#hints-used { color: #4f5d6b; margin-left: 0.5rem; }
 .legend { color: #4f5d6b; font-size: 0.9rem; margin: 0 0 0.4rem; }
 button { margin: 0.2rem; padding: 0.4rem 0.8rem; }
 #advice { min-height: 1.5rem; font-weight: bold; color: #007f00; }

@@ -10,7 +10,7 @@
   <main>
     <h1>Treasure hunt</h1>
     <p>Collect the treasure, then reach the exit.</p>
-    <p class="legend">🙂 you · 💰 treasure · 🚪 exit · ▓ wall · arrows = squares you can move to</p>
+    <p class="legend">🙂 you · 💰 treasure · 🚪 exit · ▓ wall · arrows = squares you can move to · 💡 = hinted square · arrow keys move too</p>
     <table id="board" aria-label="Board"></table>
     <p id="status" role="status"></p>
     <p id="allowed" aria-live="polite"></p>
@@ -23,7 +23,7 @@
     </div>
     <p id="message" aria-live="polite"></p>
     <!-- LAB-CONTROLS -->
-    <p><button id="hint">Hint</button></p>
+    <p><button id="hint">Hint</button> <span id="hints-used"></span></p>
     <p id="advice" aria-live="polite"></p>
     <p id="why" aria-live="polite"></p>
     <details><summary>Complete state</summary><pre id="state"></pre></details>

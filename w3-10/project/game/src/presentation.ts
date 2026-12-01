@@ -55,6 +55,7 @@ export interface BoardCell {
   symbol: string;     // what the square shows (an arrow is appended when reachable)
   label: string;      // text equivalent, so the symbol/colour is never the only signal
   reachable: boolean; // true when a permitted move from the player lands here
+  hinted: boolean;    // extra: true on the square the displayed hint points to (only if that move is permitted)
 }
 
 const ARROWS: Record<Direction, { dx: number; dy: number; arrow: string; name: string }> = {
@@ -64,8 +65,11 @@ const ARROWS: Record<Direction, { dx: number; dy: number; arrow: string; name: s
   west: { dx: -1, dy: 0, arrow: '←', name: 'West' },
 };
 
-// One cell per square in row-major order (y, then x).
-export function boardCells(board: Board, state: GameState, allowed: readonly Direction[]): BoardCell[] {
+// One cell per square in row-major order (y, then x). `hint` (extra) is the direction of the displayed hint;
+// it is highlighted only when it is in the permitted list, so an illegal hint can never be highlighted.
+export function boardCells(
+  board: Board, state: GameState, allowed: readonly Direction[], hint: Direction | null = null,
+): BoardCell[] {
   const same = (p: { x: number; y: number }, x: number, y: number) => p.x === x && p.y === y;
   const cells: BoardCell[] = [];
   for (let y = 0; y < board.height; y += 1) {
@@ -89,13 +93,33 @@ export function boardCells(board: Board, state: GameState, allowed: readonly Dir
       else if (isExit) [kind, symbol, label] = ['exit', '🚪', 'exit'];
 
       let reachable = false;
+      let hinted = false;
       if (step !== undefined && !isPlayer) {
         reachable = true;
         symbol = `${symbol}${ARROWS[step].arrow}`;
         label = `${label}, reachable with ${ARROWS[step].name}`;
+        if (step === hint) {
+          hinted = true;
+          symbol = `${symbol}💡`;
+          label = `${label}, suggested by the hint`;
+        }
       }
-      cells.push({ x, y, kind, symbol, label, reachable });
+      cells.push({ x, y, kind, symbol, label, reachable, hinted });
     }
   }
   return cells;
+}
+
+// --- Extra: arrow-key controls ----------------------------------------------------------------------
+// Maps a KeyboardEvent.key to a move direction, or null for any other key. The browser passes the
+// direction to the existing move() handler, so keys go through exactly the same rules as the buttons.
+const KEYS: Record<string, Direction> = { ArrowUp: 'north', ArrowRight: 'east', ArrowDown: 'south', ArrowLeft: 'west' };
+
+export function directionForKey(key: string): Direction | null {
+  return Object.hasOwn(KEYS, key) ? KEYS[key] : null;
+}
+
+// --- Extra: hints-used counter ----------------------------------------------------------------------
+export function hintsUsedText(count: number): string {
+  return `Hints used: ${count}`;
 }

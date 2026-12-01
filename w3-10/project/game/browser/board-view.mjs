@@ -9,7 +9,7 @@ export function paintBoard(table, cells, width, label) {
       td.textContent = cell.symbol;
       td.title = `(${cell.x},${cell.y}) ${cell.label}`;
       td.setAttribute('aria-label', td.title);
-      td.className = `cell-${cell.kind}${cell.reachable ? ' reachable' : ''}`;
+      td.className = `cell-${cell.kind}${cell.reachable ? ' reachable' : ''}${cell.hinted ? ' hinted' : ''}`;
       row.append(td);
     }
     rows.push(row);
