@@ -14,6 +14,9 @@ graceful failure (deterministic fallback, stale-response discard, playable when 
   discarded, game stays playable when the server is down.
 - **Extras** — 💡 highlight on the hinted square, arrow-key controls, hints-used counter.
 
+![Game UI](image.png)
+
+![Updates](image-1.png)
 ## Layout
 
 | Path | Contents |
