@@ -9,7 +9,7 @@ graceful failure (deterministic fallback, stale-response discard, playable when 
   server route `/api/hint`; the server derives and validates permitted moves, and advice never changes the game state.
 - **Allowed moves + why** — the current permitted/blocked moves, and a line explaining why the shown hint is permitted
   (`describeMoves` in `src/presentation.ts`).
-- **Week 2 board** — emoji board migrated from my P2 game; arrows show the permitted squares (`boardCells`).
+- **Display game board** — emoji board; arrows show the permitted squares (`boardCells`).
 - **Graceful failure** — deterministic fallback (first permitted move N→E→S→W, or none), loading state, stale responses
   discarded, game stays playable when the server is down.
 - **Extras** — 💡 highlight on the hinted square, arrow-key controls, hints-used counter.
